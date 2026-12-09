@@ -298,6 +298,29 @@ cc_library(
 )
 
 cc_library(
+    name = "rotated_linear_parser",
+    srcs = ["rotated_linear_parser.cc"],
+    hdrs = ["rotated_linear_parser.h"],
+    deps = [
+        "//ml_drift_delegate/delegate/composite:kronecker_rotation_kernel",
+        "//ml_drift_delegate/delegate/composite:rotated_linear_parser",
+        "//ml_drift_delegate/tflite:custom_ir_operation_parser",
+        "//ml_drift_delegate/tflite:ir_model_builder_helper",
+        "//tflite/c:common",
+        "@XNNPACK",
+        "@com_google_absl//absl/container:flat_hash_map",
+        "@com_google_absl//absl/log:absl_check",
+        "@com_google_absl//absl/status",
+        "@com_google_absl//absl/status:statusor",
+        "@ml_drift//ml_drift/common:data_type",
+        "@ml_drift//ml_drift/common:ir_model",
+        "@ml_drift//ml_drift/common:operations",
+        "@ml_drift//ml_drift/common:shape",
+        "@ml_drift//ml_drift/common:tensor",
+    ],
+)
+
+cc_library(
     name = "custom_parsers",
     srcs = ["custom_parsers.cc"],
     hdrs = ["custom_parsers.h"],
@@ -312,6 +335,7 @@ cc_library(
         ":qkv_norm_rope_parser",
         ":qsa_indexer_update_parser",
         ":rope_parser",
+        ":rotated_linear_parser",
         ":runtime_batched_matmul_parser",
         ":sdpa_transposed_parser",
         ":short_conv_step_parser",
@@ -336,6 +360,7 @@ cc_library(
         "//ml_drift_delegate/delegate/composite:fused_sdpa_cache_update_kernel",
         "//ml_drift_delegate/delegate/composite:gated_delta_update_kernel",
         "//ml_drift_delegate/delegate/composite:glu_kernel",
+        "//ml_drift_delegate/delegate/composite:kronecker_rotation_kernel",
         "//ml_drift_delegate/delegate/composite:l2_clip_kernel",
         "//ml_drift_delegate/delegate/composite:moe_experts_kernel",
         "//ml_drift_delegate/delegate/composite:qkv_norm_rope_kernel",
@@ -374,6 +399,7 @@ cc_test(
         ":litert_op_selector",
         "//ml_drift_delegate/delegate/composite:add_values_to_cache_parser",
         "//ml_drift_delegate/delegate/composite:block_ffw_parser",
+        "//ml_drift_delegate/delegate/composite:kronecker_rotation_kernel",
         "//ml_drift_delegate/delegate/composite:qsa_indexer_update_parser",
         "//ml_drift_delegate/delegate/composite:sdpa_transposed_parser",
         "//ml_drift_delegate/delegate/composite:short_conv_step_parser",
