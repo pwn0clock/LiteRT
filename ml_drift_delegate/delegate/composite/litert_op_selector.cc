@@ -37,6 +37,7 @@
 #include "ml_drift_delegate/delegate/composite/add_values_to_cache_parser.h"
 #include "ml_drift_delegate/delegate/composite/block_ffw_kernel.h"
 #include "ml_drift_delegate/delegate/composite/block_ffw_parser.h"
+#include "ml_drift_delegate/delegate/composite/decode_reshapes.h"
 #include "ml_drift_delegate/delegate/composite/fused_sdpa_cache_update_kernel.h"
 #include "ml_drift_delegate/delegate/composite/fused_sdpa_cache_update_parser.h"
 #include "ml_drift_delegate/delegate/composite/gated_delta_update_kernel.h"
@@ -51,6 +52,7 @@
 #include "ml_drift_delegate/delegate/composite/qkv_norm_rope_parser.h"
 #include "ml_drift_delegate/delegate/composite/qsa_indexer_update_kernel.h"
 #include "ml_drift_delegate/delegate/composite/qsa_indexer_update_parser.h"
+#include "ml_drift_delegate/delegate/composite/router_topk.h"
 #include "ml_drift_delegate/delegate/composite/runtime_batched_matmul_kernel.h"
 #include "ml_drift_delegate/delegate/composite/runtime_batched_matmul_parser.h"
 #include "ml_drift_delegate/delegate/composite/sdpa_kernel.h"
@@ -258,6 +260,9 @@ absl::Status LiteRtOpSelector::GPUOperationFromNode(
     return CreateSdpaTransposedFromNode(sdpa_inputs, outputs, node,
                                         model_builder);
   }
+  if (node.operation.type == kRouterTopKType) {
+    return CreateRouterTopKFromNode(inputs, outputs, model_builder);
+  }
   if (node.operation.type == kMoeExpertsType) {
     return CreateMoeExpertsFromNode(create_info_, inputs, outputs, node,
                                     model_builder);
@@ -270,6 +275,18 @@ absl::Status LiteRtOpSelector::GPUOperationFromNode(
   }
   if (node.operation.type == kShortConvStepType) {
     return CreateShortConvStepFromNode(inputs, outputs, node, model_builder);
+  }
+  if (node.operation.type == kReshapedChannelSliceType) {
+    return CreateReshapedChannelSliceFromNode(op_def, inputs, outputs, node,
+                                              model_builder);
+  }
+  if (node.operation.type == kDirectTopKOutputsType) {
+    return CreateDirectTopKOutputsFromNode(gpu_info_, op_def, inputs, outputs,
+                                           model_builder);
+  }
+  if (node.operation.type == kStreamGateMulType) {
+    return CreateStreamGateMulFromNode(op_def, inputs, outputs, node,
+                                       model_builder);
   }
   if (node.operation.type == kL2ClipType) {
     return CreateL2ClipFromNode(inputs, outputs, node, model_builder);
